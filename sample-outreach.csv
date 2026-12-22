@@ -1,0 +1,13 @@
+class_year,specialty,briefed,visits
+2028,Anesthesiology,yes,1
+2028,OB/GYN,yes,0
+2028,Pathology,no,0
+2029,Anesthesiology,yes,1
+2029,OB/GYN,yes,1
+2029,Pathology,yes,1
+2030,Anesthesiology,yes,2
+2030,OB/GYN,yes,1
+2030,Pathology,yes,1
+2031,Anesthesiology,yes,2
+2031,OB/GYN,yes,1
+2031,Pathology,yes,2

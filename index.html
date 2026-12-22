@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Practice Ready (mock-up)</title>
+<style>
+:root{color-scheme:light;--color-fg:#1f1e1b;--color-fg-muted:#66645e;--color-bg:#fff;--color-panel:#faf9f5;--color-border-line:#dedcd3;--color-ok:#197a3b;--color-bad:#b3261e;--color-warn:#b7791f;--series-1:#2a78d6;--series-2:#1baf7a;--cds-surface-popover:#fff;--cds-border:#dedcd3;--cds-chart-axis:#c3c2b7;--cds-shadow-popover:0 4px 14px rgb(0 0 0/.18);--cds-gap-md:16px;--cds-gap-lg:24px;--cds-pad-sm:10px;--cds-pad-md:14px;--cds-pad-lg:20px;--cds-radius:8px;--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:17px;--cds-font-weight-medium:500;--font-anthropic-sans:system-ui,sans-serif;--font-anthropic-serif:Georgia,serif;}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--color-fg:#f2f1ec;--color-fg-muted:#b0aea5;--color-bg:#1a1a18;--color-panel:#242421;--color-border-line:#3c3b36;--color-ok:#5cc27e;--color-bad:#f08a80;--color-warn:#d9a441;--series-1:#3987e5;--series-2:#199e70;--cds-surface-popover:#2c2c28;--cds-border:#45443e;--cds-chart-axis:#55534c;}}
+body{margin:0;padding:24px 16px;background:var(--color-bg)}
+.dash-select{font:inherit;font-size:var(--cds-font-size-body);padding:7px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)}
+</style>
+<script src="d3.min.js"></script>
+<script src="sample-data.js"></script>
+<script src="runtime.js"></script>
+</head>
+<body>
+<style>
+.pr{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:grid;gap:var(--cds-gap-lg);max-width:1180px;margin:0 auto}
+.pr p,.pr h1,.pr h2{margin:0}
+.pr-sample{border:1px solid var(--color-warn);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:var(--cds-font-size-body)}
+.pr-head{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);justify-content:space-between;align-items:flex-end}
+.pr-head>div{flex:1 1 320px}
+.pr-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:30px;line-height:1.2}
+.pr-lede{font-size:var(--cds-font-size-heading);line-height:1.45;margin-top:8px!important;max-width:62ch}
+.pr-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.45}
+.pr-filter{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:var(--cds-gap-md)}
+.pr-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:var(--cds-gap-md)}
+.pr-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:10px;align-content:start;min-width:0}
+.pr-card h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);line-height:1.35}
+.pr-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:40px;line-height:1.1}
+.pr-chart{position:relative;min-height:150px;display:grid;gap:10px;align-content:start}
+.pr-row{display:grid;grid-template-columns:minmax(100px,34%) 1fr minmax(76px,auto);gap:10px;align-items:center;font-size:var(--cds-font-size-body)}
+.pr-row>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pr-track{height:20px;display:flex;gap:2px;border-left:1px solid var(--cds-chart-axis)}
+.pr-bar{height:100%;border-radius:0 3px 3px 0}
+.pr-crow{display:grid;grid-template-columns:86px 1fr;gap:4px 10px;align-items:center;font-size:var(--cds-font-size-body)}
+.pr-crow .pr-note{grid-column:2}
+.pr-units{display:flex;flex-wrap:wrap;gap:4px}
+.pr-u{width:20px;height:20px;border-radius:4px;box-sizing:border-box;flex:none;display:inline-grid;place-items:center;font-size:13px;line-height:1}
+.pr-left{border:1.5px solid var(--color-bad);color:var(--color-bad)}
+.pr-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pr-key span{display:inline-flex;align-items:center;gap:6px}
+.pr-key i{width:14px;height:14px;border-radius:3px;box-sizing:border-box;display:inline-grid;place-items:center;font-size:10px;font-style:normal}
+.pr-c0{background:var(--pr-c0)}.pr-c1{background:var(--pr-c1)}.pr-wait{background:var(--pr-c0);opacity:.35}
+.pr-tip{position:absolute;pointer-events:none;z-index:3;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 9px;font-size:var(--cds-font-size-caption);max-width:220px;white-space:pre-line}
+.pr-scroll{overflow-x:auto}
+.pr-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.pr-table th,.pr-table td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.pr-table th{font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pr-table th:first-child,.pr-table td:first-child{text-align:left;padding-left:0}
+.pr-src td,.pr-src th{text-align:left;white-space:normal;vertical-align:top}
+.pr-tools{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end;flex:0 1 auto!important}
+.pr [hidden]{display:none!important}
+.pr-btn{font:inherit;font-size:var(--cds-font-size-body);padding:8px 14px;border-radius:var(--cds-radius);border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.pr-btn.pr-main{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.pr-btn:focus-visible,.pr-form :focus-visible{outline:2px solid var(--pr-c0);outline-offset:2px}
+.pr-btn:disabled{opacity:.5;cursor:default}
+.pr-small{padding:3px 9px;margin-left:6px}
+.pr-form,.pr-form fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;border:0;margin:0;padding:0;min-width:0}
+.pr-form fieldset,.pr-wide{grid-column:1/-1}
+.pr-form label{display:grid;gap:5px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);align-content:start}
+.pr-form input:not([type=checkbox]){font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:7px 10px;min-width:0;width:100%;box-sizing:border-box}
+.pr-form .pr-check{display:flex;align-items:center;gap:8px;font-size:var(--cds-font-size-body);color:var(--color-fg)}
+.pr-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pr-ok{color:var(--color-ok)}.pr-bad{color:var(--color-bad)}
+.pr details{font-size:var(--cds-font-size-body)}.pr summary{cursor:pointer}
+
+.pr-nav{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;border-bottom:1px solid var(--color-border-line)}
+.pr-nav strong{font-family:var(--font-anthropic-serif);font-weight:400;font-size:20px;margin-right:auto;padding:8px 0}
+.pr-tab{font:inherit;font-size:var(--cds-font-size-body);background:none;border:0;border-bottom:3px solid transparent;color:var(--color-fg-muted);padding:12px 2px 9px;cursor:pointer}
+.pr-tab[aria-current=page]{color:var(--color-fg);border-bottom-color:var(--pr-c0);font-weight:var(--cds-font-weight-medium)}
+.pr-tab:focus-visible{outline:2px solid var(--pr-c0);outline-offset:-2px}
+.pr-page{display:grid;gap:var(--cds-gap-lg);min-width:0}
+.pr-body{font-size:var(--cds-font-size-body);line-height:1.55}
+.pr-body ul,.pr-body ol{margin:0;padding-left:20px;display:grid;gap:7px}
+.pr-body h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:6px 0 0}
+.pr-h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:23px;line-height:1.25;margin-top:8px!important}
+.pr-quote{margin:0;padding:var(--cds-pad-lg);background:var(--color-panel);border-radius:var(--cds-radius);font-family:var(--font-anthropic-serif);font-size:18px;line-height:1.5}
+.pr-quote footer{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:8px}
+.pr-cmp td,.pr-cmp th{text-align:left;white-space:normal;vertical-align:top;line-height:1.45;overflow-wrap:break-word}
+.pr-cmp{table-layout:fixed}.pr-cmp th:first-child,.pr-cmp td:first-child{width:24%;font-weight:var(--cds-font-weight-medium)}
+.pr-cmp thead th{font-size:var(--cds-font-size-body);color:var(--color-fg)}
+.pr-tbc{color:var(--color-warn)}
+.pr-steps{list-style:none;margin:0;padding:0!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:var(--cds-gap-md)!important}
+.pr-steps li{border-top:3px solid var(--pr-c0);padding-top:10px}.pr-steps b{display:block;font-weight:var(--cds-font-weight-medium)}
+@media(max-width:560px){.pr-cmp{font-size:13px}.pr-cmp td,.pr-cmp th{padding:8px 5px}.pr-cmp td:first-child,.pr-cmp th:first-child{padding-left:0;width:30%}}
+#by-specialty .pr-table th,#by-specialty .pr-table td{padding:8px 5px}
+#by-specialty .pr-table th{white-space:normal;vertical-align:bottom}
+@media print{.pr-nav{display:none}.pr-page+.pr-page{break-before:page}}
+.pr-cols ul{display:block;columns:230px;column-gap:28px}.pr-cols li{break-inside:avoid;margin-bottom:5px}.pr-body a{color:inherit}
+#barriers-table{line-height:1.5}
+.pr-beta{background:var(--color-warn);color:#1a1a18;font-weight:700;letter-spacing:.04em;text-align:center;padding:9px 14px;border-radius:var(--cds-radius);font-size:var(--cds-font-size-body)}
+</style>
+<div class="pr" id="practice-ready">
+  <nav class="pr-nav" id="site-nav" aria-label="Practice Ready pages">
+    <strong>Practice Ready</strong>
+    <button type="button" class="pr-tab" data-page="dashboard" aria-current="page">Executive dashboard</button>
+    <button type="button" class="pr-tab" data-page="pathways">Career pathways</button>
+    <button type="button" class="pr-tab" data-page="pipeline">Recruitment data</button>
+    <button type="button" class="pr-tab" data-page="barriers">Barriers</button>
+    <button type="button" class="pr-tab" data-page="best-practices">Best practices</button>
+    <button type="button" class="pr-tab" data-page="resources">Resources</button>
+  </nav>
+
+  <section class="pr-page" id="dashboard">
+  <p class="pr-beta">BETA VERSION FOR PROOF OF CONCEPT</p>
+  <p class="pr-sample" id="sample-note"><strong>Mock-up.</strong> The sample residents and goals are invented, to show what the dashboard would look like as of December 31, 2031. Residents added with the form are counted too.</p>
+
+  <header class="pr-head">
+    <div>
+      <h1 class="pr-title" id="title">Practice Ready: are we keeping our residents?</h1>
+      <p class="pr-lede" id="takeaway"><b data-draw="t-here" data-source="summary" data-field="here2">—</b> of the <b data-draw="t-due" data-source="summary" data-field="due2">—</b> residents we hired who have reached their two-year mark were still here. We have hired <b data-draw="t-hired" data-source="summary" data-field="hired">—</b> of <b data-draw="t-elig" data-source="summary" data-field="eligible">—</b> graduates across four classes.</p>
+    </div>
+    <div class="pr-tools">
+    <button type="button" class="pr-btn pr-main" id="open-form" aria-expanded="false">Add or edit residents</button>
+    <label class="pr-filter">Residents counted
+      <select class="dash-select" id="rows-filter">
+        <option value="both">Sample and form entries</option>
+        <option value="entries">Form entries only</option>
+      </select>
+    </label>
+    <label class="pr-filter">Specialty
+      <select class="dash-select" id="specialty-filter">
+        <option value="">All specialties</option>
+        <option value="Anesthesiology">Anesthesiology</option>
+        <option value="OB/GYN">OB/GYN</option>
+        <option value="Pathology">Pathology</option>
+      </select>
+    </label>
+    </div>
+  </header>
+
+  <section class="pr-card" id="resident-form" hidden>
+    <h2>Resident entry</h2>
+    <p class="pr-muted">Use a code, not a name. Entries are saved only in this browser.</p>
+    <form class="pr-form" id="entry-form">
+      <label>Resident code
+        <input name="code" required maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9\-]*" placeholder="R-101" autocomplete="off">
+      </label>
+      <label>Graduating class
+        <select class="dash-select" name="class_year" required><option value="">Choose</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option></select>
+      </label>
+      <label>Specialty
+        <select class="dash-select" name="specialty" required><option value="">Choose</option><option>Anesthesiology</option><option>OB/GYN</option><option>Pathology</option></select>
+      </label>
+      <label>Furthest step reached
+        <select class="dash-select" name="step" required>
+          <option value="0">Graduate, not in the portal</option>
+          <option value="1">In the Talent Identification Portal</option>
+          <option value="2">Contacted by a recruiter</option>
+          <option value="3">Received an offer</option>
+          <option value="4">Hired</option>
+        </select>
+      </label>
+      <fieldset id="fs-tip" hidden disabled>
+        <label>How they reached the portal
+          <select class="dash-select" name="tip_source" required><option value="">Choose</option><option>Program director</option><option>Department visit</option><option>Signed up on their own</option></select>
+        </label>
+      </fieldset>
+      <fieldset id="fs-contact" hidden disabled>
+        <label>Days from interest to first contact
+          <input name="days" type="number" min="0" max="999" step="1" required>
+        </label>
+      </fieldset>
+      <fieldset id="fs-reason" hidden disabled>
+        <label>If they went elsewhere, the main reason
+          <select class="dash-select" name="reason"><option value="">Still deciding</option><option>Location or family</option><option>Compensation</option><option>Chose a fellowship elsewhere</option><option>No matching opening</option><option>Schedule or call</option><option>Not contacted in time</option></select>
+        </label>
+      </fieldset>
+      <fieldset id="fs-hired" hidden disabled>
+        <label>Hired into
+          <select class="dash-select" name="setting" required><option value="">Choose</option><option>Faculty practice plan</option><option>Community sites</option></select>
+        </label>
+        <label>Start date
+          <input name="start" type="date" min="2028-01-01" max="2031-12-31" required>
+        </label>
+        <label>Date they left, if they have
+          <input name="left" type="date" min="2028-01-01" max="2031-12-31">
+        </label>
+      </fieldset>
+      <div class="pr-acts pr-wide">
+        <button type="submit" class="pr-btn pr-main" id="save-entry">Save resident</button>
+        <button type="button" class="pr-btn" id="clear-entry">Clear form</button>
+        <span role="status">
+          <span id="msg-saved" class="pr-ok" hidden>Saved. The dashboard below is updated.</span>
+          <span id="msg-failed" class="pr-bad" hidden>That was not saved. This browser may be blocking storage.</span>
+          <span id="msg-taken" class="pr-bad" hidden>That code is already saved. Choose Edit beside it below, or use another code.</span>
+          <span id="msg-dates" class="pr-bad" hidden>The date they left must be after the start date.</span>
+        </span>
+      </div>
+    </form>
+    <h2>Saved residents</h2>
+    <p class="pr-muted" id="no-entries">None yet. The first one you save will appear here.</p>
+    <div class="pr-scroll" id="entries-wrap" hidden>
+      <table class="pr-table pr-src" data-source="entries" data-row-key="code">
+        <thead><tr><th data-field="code">Code</th><th data-field="class_year">Class</th><th data-field="specialty">Specialty</th><th data-field="step_name">Furthest step</th><th></th></tr></thead>
+        <tbody data-draw="entry-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pr-kpis" id="headlines">
+    <div class="pr-card" id="kpi-reach" data-embeddable>
+      <h2>Are we reaching them?</h2>
+      <div class="pr-big" data-draw="k-reach" data-source="summary" data-field="reach_rate">—</div>
+      <p class="pr-muted">of residents in the Talent Identification Portal (TIP) heard from a recruiter. Goal: <span data-draw="g-reach">—</span>. <b data-draw="s-reach">—</b></p>
+      <p class="pr-muted">Typical wait for the class of 2031: <span data-draw="k-days" data-source="summary" data-field="days_latest">—</span> days, against <span data-draw="k-days0" data-source="summary" data-field="days_first">—</span> for 2028.</p>
+    </div>
+    <div class="pr-card" id="kpi-hired" data-embeddable>
+      <h2>Are we hiring them?</h2>
+      <div class="pr-big" data-draw="k-hire" data-source="summary" data-field="hire_rate">—</div>
+      <p class="pr-muted">of all graduates counted here joined us, classes of 2028 to 2031.</p>
+      <p class="pr-muted">Class of 2031: <span data-draw="k-hl" data-source="summary" data-field="hire_latest">—</span>, against <span data-draw="k-hf" data-source="summary" data-field="hire_first">—</span> for 2028.</p>
+    </div>
+    <div class="pr-card" id="kpi-community" data-embeddable>
+      <h2>Are they filling community sites?</h2>
+      <div class="pr-big" data-draw="k-com" data-source="summary" data-field="community">—</div>
+      <p class="pr-muted">hires went to community sites. The other <span data-draw="k-fac" data-source="summary" data-field="faculty">—</span> joined the faculty practice plan.</p>
+    </div>
+    <div class="pr-card" id="kpi-stay" data-embeddable>
+      <h2>Are they still here at two years?</h2>
+      <div class="pr-big" data-draw="k-stay" data-source="summary" data-field="stay_rate">—</div>
+      <p class="pr-muted">of hires who reached two years. Goal: <span data-draw="g-stay">—</span>. <b data-draw="s-stay">—</b></p>
+      <p class="pr-muted">Only the classes of 2028 and 2029 have reached two years so far.</p>
+    </div>
+  </section>
+
+  <section class="pr-two">
+    <div class="pr-card" id="retention" data-embeddable>
+      <h2>Every hire, and whether they stayed</h2>
+      <p class="pr-muted">One square is one physician, by graduating class.</p>
+      <div class="pr-key"><span><i class="pr-c0"></i>Here at two years</span><span><i class="pr-wait"></i>Here, not yet two years</span><span><i class="pr-left">×</i>Left before two years</span></div>
+      <div class="pr-chart dash-skeleton" data-draw="units" data-source="hires byclass"></div>
+    </div>
+    <div class="pr-card" id="funnel" data-embeddable>
+      <h2>From graduate to hire</h2>
+      <p class="pr-muted">Residents at each step, and their share of all graduates.</p>
+      <div class="pr-chart dash-skeleton" data-draw="funnel" data-source="funnel"></div>
+    </div>
+    <div class="pr-card" id="where-hired" data-embeddable>
+      <h2>Where each class went to work</h2>
+      <div class="pr-key"><span><i class="pr-c0"></i>Faculty practice plan</span><span><i class="pr-c1"></i>Community sites</span></div>
+      <div class="pr-chart dash-skeleton" data-draw="where" data-source="byclass"></div>
+    </div>
+    <div class="pr-card" id="reasons" data-embeddable>
+      <h2>Why interested residents went elsewhere</h2>
+      <p class="pr-muted">Residents who said they wanted to stay but did not join us, by main reason.</p>
+      <div class="pr-chart dash-skeleton" data-draw="reasons" data-source="reasons"></div>
+    </div>
+    <div class="pr-card" id="referrals" data-embeddable>
+      <h2>Are program directors sending us residents?</h2>
+      <p><b data-draw="o-briefed" data-source="outreach_summary" data-field="briefed">—</b> of <b data-draw="o-planned" data-source="outreach_summary" data-field="planned">—</b> yearly program director briefings held, and <b data-draw="o-visits" data-source="outreach_summary" data-field="visits">—</b> department visits made.</p>
+      <p class="pr-muted">Residents in TIP by how they got there, and the share of each group we hired.</p>
+      <div class="pr-chart dash-skeleton" style="min-height:90px" data-draw="referrals" data-source="referrals"></div>
+      <p class="pr-muted">Groups this small can swing on one or two people. A higher hire rate does not prove the route caused it.</p>
+    </div>
+    <div class="pr-card" id="by-specialty" data-embeddable>
+      <h2>By specialty</h2>
+      <div class="pr-scroll">
+        <table class="pr-table" data-source="byspecialty" data-row-key="specialty">
+          <thead><tr><th data-field="specialty">Specialty</th><th data-field="eligible">Graduates</th><th data-field="interested">In TIP</th><th data-field="hired">Hired</th><th data-field="due2">Reached 2 yrs</th><th data-field="here2">Still here</th></tr></thead>
+          <tbody data-draw="spec-rows"></tbody>
+        </table>
+      </div>
+      <p class="pr-muted">Always shows all three specialties. Groups this small can swing on one or two people.</p>
+    </div>
+  </section>
+
+  <details id="definitions" class="pr-card">
+    <summary>How each number would be collected</summary>
+    <div class="pr-scroll"><table class="pr-table pr-src">
+      <thead><tr><th>Measure</th><th>What counts</th><th>Proposed source</th></tr></thead>
+      <tbody>
+        <tr><td>Program directors briefed</td><td>One briefing for each program and graduating class</td><td>Practice Ready team log</td></tr>
+        <tr><td>Department visits</td><td>Visit during protected training time by a recruiter and a physician who has worked in both settings</td><td>Practice Ready team log</td></tr>
+        <tr><td>In TIP</td><td>Resident is listed in the portal as interested in staying, with how they got there</td><td>Talent Identification Portal</td></tr>
+        <tr><td>Contacted</td><td>First recruiter conversation, with its date</td><td>Physician recruiting team</td></tr>
+        <tr><td>Offer and hire</td><td>Offer made; contract signed and start date set</td><td>Physician recruiting team</td></tr>
+        <tr><td>Still here at two years</td><td>Employed on the second anniversary of the start date, at any site. Hires who have not reached that date are left out of the rate.</td><td>HR or practice plan roster</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+  </section>
+
+  <section class="pr-page pr-body" id="pathways" hidden>
+  <p class="pr-beta">BETA VERSION FOR PROOF OF CONCEPT</p>
+    <header class="pr-head"><div>
+      <h1 class="pr-title" id="pathways-title">Two ways to build a career here</h1>
+      <p class="pr-lede">Residents who want to stay can join the academic faculty or practice in the community with the health system. Many know only one path. This guide helps you show them both.</p>
+    </div></header>
+
+    <div class="pr-card" id="pd-ask">
+      <h2>What we ask of program directors</h2>
+      <ol>
+        <li><b>Start early.</b> Raise both paths 12 to 18 months before graduation.</li>
+        <li><b>Share this guide</b> with residents who want to stay or are undecided.</li>
+        <li><b>Flag interested residents</b> through the Talent Identification Portal. It routes them to physician recruitment, who take it from there.</li>
+      </ol>
+    </div>
+
+    <h2 class="pr-h2" id="glance">The main difference is how your time is divided</h2>
+    <table class="pr-table pr-cmp" id="glance-table"><thead><tr><th></th><th>Academic faculty</th><th>Community physician</th></tr></thead><tbody>
+<tr><td>Primary focus</td><td>Clinical care, teaching, research and scholarship</td><td>Clinical care</td></tr>
+<tr><td>Teaching</td><td>Residents, fellows and students, as expected</td><td>None required</td></tr>
+<tr><td>Research</td><td>Expected; counts toward promotion</td><td>Not part of the role</td></tr>
+<tr><td>Protected nonclinical time</td><td>Usually provided for academic work</td><td>Usually not provided</td></tr>
+<tr><td>Scheduling</td><td>Set by the department; shaped by teaching and academic duties</td><td>Community-standard templates and patient volumes</td></tr>
+<tr><td>Practice sites</td><td>The main university hospital, its outpatient clinics and other university-based sites</td><td>Community hospitals and clinics such as Hospital X and Hospital Y, and regional sites across the state</td></tr>
+<tr><td>Salary benchmark</td><td>AAMC faculty data</td><td>MGMA data</td></tr>
+<tr><td>Benefits</td><td>University faculty benefits</td><td>Health system employee benefits</td></tr>
+<tr><td>Advancement</td><td>Academic rank: assistant, associate, professor</td><td>Clinical leadership, medical director roles and system committees; a clinical promotion pathway is available</td></tr>
+</tbody></table>
+
+    <div class="pr-two">
+      <div class="pr-card" id="path-academic">
+        <h2>Academic faculty</h2>
+        <p>Patient care combined with teaching, research and scholarship, usually with protected time for that work.</p>
+        <h3>What to expect</h3>
+        <ul><li>Supervising and teaching residents, fellows and students</li><li>Research, quality improvement, publications, presentations and grants, with expectations set by department and track</li><li>Clinician-educator, clinician-scientist and research tracks</li><li>Promotion through academic rank, and service on committees</li></ul>
+        <h3>It may suit residents who want</h3>
+        <p>To teach, build a research or education career, hold academic rank, or have a subspecialty or complex referral practice.</p>
+      </div>
+      <div class="pr-card" id="path-community">
+        <h2>Community practice</h2>
+        <p>Full-time clinical care in a community setting. It is not private practice: the health system employs you and handles billing and operations, and there is no buy-in.</p>
+        <h3>What to expect</h3>
+        <ul><li>Clinic templates, volumes and call that follow community standards for your specialty</li><li>No teaching, research or publication expectations</li><li>The shared EHR, referral networks, and direct access to university specialty and tertiary care for your patients</li><li>Room to grow into clinical leadership, medical director roles and quality work</li></ul>
+        <h3>It may suit residents who want</h3>
+        <p>A clinically focused career, community-style scheduling and productivity-aligned pay, while staying connected to the university.</p>
+      </div>
+    </div>
+
+    <h2 class="pr-h2" id="benefits">Compare the full package, not just base salary</h2>
+    <p>Every offer is discussed individually at hiring. Offer letters and employment agreements are the final terms.</p>
+    <table class="pr-table pr-cmp" id="benefits-table"><thead><tr><th></th><th>Academic faculty</th><th>Community physician</th></tr></thead><tbody>
+<tr><td>Retirement</td><td>Voluntary 403(b) and 457(b) pre-tax or Roth; state teachers’ retirement system</td><td><span class="pr-tbc">To be confirmed</span></td></tr>
+<tr><td>Health and dental</td><td>National PPO (higher premium) or regional plan (local network, lower premium)</td><td><span class="pr-tbc">To be confirmed</span></td></tr>
+<tr><td>Disability and life</td><td>Offered</td><td><span class="pr-tbc">To be confirmed</span></td></tr>
+<tr><td>Malpractice</td><td>Professional liability trust fund, managed by the health system</td><td>Professional liability trust fund, managed by the health system</td></tr>
+<tr><td>CME</td><td>Usually separate from PTO</td><td>Usually included in PTO</td></tr>
+<tr><td>PTO</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Incentive pay</td><td>Based on employment agreement</td><td>Based on employment agreement</td></tr>
+<tr><td>Tuition for dependents</td><td>State 529 plan available; the university offers tuition assistance</td><td><span class="pr-tbc">To be confirmed</span></td></tr>
+<tr><td>Signing, relocation or loan support</td><td>Based on employment agreement</td><td>Based on employment agreement</td></tr>
+<tr><td>Public Service Loan Forgiveness</td><td>Qualifying employer; full-time employees are eligible</td><td><span class="pr-tbc">To be confirmed</span></td></tr>
+</tbody></table>
+
+    <h2 class="pr-h2" id="timeline">When to do what</h2>
+    <ol class="pr-steps">
+      <li><b>12–18 months before</b>Resident tells the program director they want to stay.</li>
+      <li><b>12 months before</b>Meet the chair or division director (academic) or physician recruitment (community).</li>
+      <li><b>9–12 months before</b>Interview and discuss compensation.</li>
+      <li><b>6–9 months before</b>Sign, then begin licensure and credentialing, which can take 3–6 months.</li>
+      <li><b>Graduation</b>Start practice.</li>
+    </ol>
+
+    <div class="pr-two">
+      <div class="pr-card" id="which-path">
+        <h2>Which path fits? Questions for residents</h2>
+        <ul><li>Do I enjoy teaching enough to do it every week?</li><li>Do I have a research, education or quality question I want to pursue over years?</li><li>Do I want academic rank and the promotion process that comes with it?</li><li>Would I rather spend almost all my time in direct patient care?</li><li>How much do I value productivity-based pay compared with protected time?</li><li>Do I want a subspecialty or tertiary referral practice, or broad community practice?</li><li>Where do I want to live and practice?</li><li>What schedule, call load and lifestyle do I want in the first five years?</li></ul>
+      </div>
+      <div class="pr-card" id="offer-questions">
+        <h2>What to ask about any offer</h2>
+        <ul><li>What is the base salary, and how does it compare with the benchmark percentile?</li><li>Is there a productivity (wRVU) or quality incentive, and how is it calculated?</li><li>What are the retirement plan, vesting schedule and employer contribution?</li><li>What do health, disability and life insurance cost?</li><li>How much CME money and time is there, and who pays licensure, board and DEA fees?</li><li>What malpractice coverage is provided, and is tail coverage included?</li><li>Is there a signing bonus, relocation help or loan repayment, and what service is owed in return?</li><li>How much PTO is there, and what are the call expectations?</li><li>Are there non-compete or other restrictive terms?</li></ul>
+      </div>
+    </div>
+
+    <div class="pr-card" id="faq">
+      <h2>Common questions</h2>
+      <h3>Can I teach or do research on the community path?</h3>
+      <p>Not as part of the role. Community physicians do not hold teaching or adjunct faculty appointments, and no protected time is provided.</p>
+      <h3>Can I switch paths later?</h3>
+      <p>Physicians do move between the two over a career. The terms depend on openings and department needs at the time.</p>
+      <h3>Which community sites and specialties are hiring?</h3>
+      <p>Needs are set each year in the health system’s workforce plan. Physician recruitment can say what is open now.</p>
+      <h3>Where can I read more?</h3>
+      <p>The physician resources site (staff sign-in required) covers practice, operations, compliance and wellness. Faculty promotion rules are in the medical school’s appointment, promotion and tenure guidelines.</p>
+    </div>
+    <div class="pr-card" id="contact">
+      <h2>Refer a resident</h2>
+      <p>Physician recruitment team. Email and phone: <span class="pr-tbc">to be added</span></p>
+      <p>Talent Identification Portal link: <span class="pr-tbc">to be added</span></p>
+    </div>
+    <p class="pr-muted">This is an overview only.</p>
+  </section>
+
+  <section class="pr-page" id="pipeline" hidden>
+  <p class="pr-beta">BETA VERSION FOR PROOF OF CONCEPT</p>
+    <header class="pr-head"><div>
+      <h1 class="pr-title" id="pipeline-title">Most of our medical students come from in state. Most past graduates practice elsewhere.</h1>
+      <p class="pr-lede"><b data-draw="p-al" data-source="pipe" data-field="al_share">—</b> of current medical students were state residents when accepted. Of past graduates, <b data-draw="p-in" data-source="pipe" data-field="instate">—</b> practice in the state.</p>
+      <p class="pr-muted" style="margin-top:8px">These are different classes, so the gap is not a count of students who left. The figures cover medical students and graduates, not residents and fellows.</p>
+    </div></header>
+    <p class="pr-sample"><strong>Mock-up.</strong> Every figure, county and state on this page is invented.</p>
+
+    <div class="pr-two">
+      <div class="pr-card" id="where-practice" data-embeddable>
+        <h2>Where graduates practice and train</h2>
+        <p class="pr-muted">Share of graduates, with our percentile among medical schools. A higher percentile means a larger share than other schools.</p>
+        <div class="pr-chart dash-skeleton" data-draw="measures" data-source="measures"></div>
+        <p class="pr-muted">“Practicing in state” means any employer in the state, not only this health system.</p>
+      </div>
+      <div class="pr-card" id="counties" data-embeddable>
+        <h2>In-state students by home county</h2>
+        <p class="pr-muted"><b data-draw="p-out" data-source="pipe" data-field="outside">—</b> come from outside County A and County B. Top 12 of <b data-draw="p-nc" data-source="pipe" data-field="n_counties">—</b> counties shown.</p>
+        <div class="pr-chart dash-skeleton" data-draw="counties" data-source="counties"></div>
+      </div>
+      <div class="pr-card" id="out-of-state" data-embeddable>
+        <h2>Students from other states</h2>
+        <p class="pr-muted"><b data-draw="p-oos" data-source="pipe" data-field="oos">—</b> of <b data-draw="p-tot" data-source="pipe" data-field="total">—</b> students.</p>
+        <div class="pr-chart dash-skeleton" data-draw="states" data-source="states"></div>
+      </div>
+      <div class="pr-card pr-body" id="so-what">
+        <h2>What this means for recruiting</h2>
+        <ul><li><b>Ask about home.</b> The Talent Identification Portal already asks about community ties and practice interest. Make sure both are filled in.</li><li><b>Give community careers equal time.</b> <b data-draw="p-fac" data-source="pipe" data-field="faculty">—</b> of past graduates became faculty, at the <b data-draw="p-facp" data-source="pipe" data-field="faculty_pct">—</b> percentile nationally.</li><li><b>Talk about loan forgiveness.</b> Average medical school debt for recent graduates was <b data-draw="p-debt" data-source="pipe" data-field="debt">—</b>.</li></ul>
+        <h3>Still needed</h3>
+        <p>How many residents and fellows stay with the health system or in the state, by specialty. That is the baseline this program should be measured against, and it is not in this data.</p>
+      </div>
+    </div>
+    <p class="pr-muted">In a real version, these would come from medical school outcome reports and admissions records.</p>
+  </section>
+
+  <section class="pr-page pr-body" id="barriers" hidden>
+  <p class="pr-beta">BETA VERSION FOR PROOF OF CONCEPT</p>
+    <header class="pr-head"><div>
+      <h1 class="pr-title" id="barriers-title">Seven barriers to recruiting and keeping our trainees</h1>
+      <p class="pr-lede">Each barrier is paired with what it would take to remove it.</p>
+    </div></header>
+    <table class="pr-table pr-cmp" id="barriers-table"><thead><tr><th>Area</th><th>Barrier</th><th>Strategic need</th></tr></thead><tbody>
+<tr><td>Credentialing and employment models</td><td>Inconsistent credentialing processes, an unclear system-wide vision for employment models, and separate sponsoring structures complicate trainee and faculty participation at Hospital Y.</td><td>Streamline and standardize credentialing across all community sites, clarify systemwide employment models, and align governance and benefits to better integrate community partnerships.</td></tr>
+<tr><td>Visibility of open positions</td><td>Limited transparency about opportunities at community sites makes it difficult to identify open positions across locations.</td><td>Create a centralized platform for sharing open positions across sites, enabling advisors to guide trainees appropriately.</td></tr>
+<tr><td>Early offers</td><td>Lack of institution-wide multi-year growth plans limits the ability to make early, preapproved offers.</td><td>Establish multi-year growth plans with preapproved positions to enable earlier offers while maintaining flexibility.</td></tr>
+<tr><td>Community rotations and mentors</td><td>Community electives, rotations, and mentors are underdeveloped.</td><td>Expand and formalize community electives and rotations, designate anchor faculty liaisons, and offer incentives for community physicians to host trainees.</td></tr>
+<tr><td>Funding</td><td>Inadequate and unclear funding for trainee rotations, off-site experiences, and program director support limits growth and mentorship.</td><td>Secure system-level funding for rotations, electives, and program director efforts; provide departmental support during expansions to offset service gaps from off-site rotations.</td></tr>
+<tr><td>Incentives and benefits</td><td>Trainee incentives and fringe benefits are insufficient to remain competitive.</td><td>Strengthen incentives and provide equitable benefits system-wide.</td></tr>
+<tr><td>Data tracking</td><td>Lack of a centralized data-tracking process hinders smaller programs from tracking satisfaction trends, trainee departures, and similar measures.</td><td>Leverage successful programs’ templates to create a centralized questionnaire, standardizing data collection and reducing administrative burden on program directors.</td></tr>
+</tbody></table>
+    <p class="pr-muted">Adapted from an internal working document, with names removed.</p>
+  </section>
+  <section class="pr-page pr-body" id="best-practices" hidden>
+  <p class="pr-beta">BETA VERSION FOR PROOF OF CONCEPT</p>
+    <header class="pr-head"><div>
+      <h1 class="pr-title" id="best-title">Best practices for recruiting and retaining trainees</h1>
+      <p class="pr-lede">Seven things strong programs do, and two directions to build next.</p>
+    </div></header>
+    <div class="pr-two">
+<div class="pr-card"><h2>Early engagement</h2><p>Provide exposure to potential work environments, teams, and mentors to identify top talent and foster long-term career interest here.</p><ul><li>Rotate trainees through different environments to expose them to multiple career paths where opportunities exist.</li><li>Arrange meet-and-greets and informal sessions with teams and leadership.</li><li>Provide opportunities to lead in initiatives, giving trainees insight into institutional roles.</li></ul></div>
+<div class="pr-card"><h2>Retention mechanisms</h2><p>Use early offers, financial incentives, enhanced benefits, and career development opportunities to position the health system as an employer of choice.</p><ul><li>Offer positions early through a letter of intent.</li><li>Provide competitive financial incentives, such as sign-on bonuses and promissory notes, ensuring leadership is aware of available options.</li><li>Advise institutional leadership on national trends and barriers in talent recruitment and retention, including benefits such as retirement matching and childcare stipends.</li><li>Provide funding for continuing education (conferences, certifications, leadership programs), licensure and board fees, and electronic resources (UpToDate, AI tools, Microsoft 365).</li></ul></div>
+<div class="pr-card"><h2>Formal mentorship programs</h2><p>Establish a structured program that cultivates accountability, consistency, and meaningful relationships through intentional mentor selection, career advising, and a clear framework.</p><ul><li>Assign longitudinal mentors and anchor faculty with strong expertise and networks, with financial incentives such as stipends tied to task completion.</li><li>Standardize expectations through documented meetings and defined checkpoints: at least two a year, adjusted for trainee needs and specialty.</li><li>Offer transparent guidance on career pathways, including employment terms, compensation, and promotion criteria.</li><li>Adapt the medical school’s mentoring program materials for trainees. See the Resources page.</li></ul></div>
+<div class="pr-card"><h2>Professional support and engagement</h2><p>Promote wellness, professional growth, and belonging through networks, resources, assessments, and faculty-guided projects.</p><ul><li>Ensure trainees are aware of available resources, including mental health and financial support. See the Resources page.</li><li>Support faculty-guided projects that foster professional development and institutional visibility.</li><li>Use structured assessments (interviews, focus groups, mentorship reviews, and ongoing feedback) to address any recruitment or retention challenges.</li><li>Integrate community partners across institutional activities, such as joint grand rounds, committees, leadership pathways, departmental events, and electives.</li></ul></div>
+<div class="pr-card"><h2>Innovative training models and career pathways</h2><p>Develop training structures and integrated pathways that strengthen workforce pipelines, support competency-based progression, and promote continued institutional affiliation.</p><ul><li>Consider competency-based models that allow trainees to assume increased clinical responsibility under structured supervision before completing the traditional training duration.</li><li>Develop integrated pathways across training stages to enhance continuity and institutional engagement.</li><li>Example: a primary care program that integrates the fourth year of medical school with early residency training and offers incentives and an NRMP-compliant preferential ranking.</li><li>Incorporate competency assessments, outcome tracking, regular program evaluation, and approval from accrediting bodies.</li></ul></div>
+<div class="pr-card"><h2>Strong training program framework</h2><p>Build high-quality training programs through robust leadership and resources to support a healthy workforce pipeline.</p><ul><li>Ensure program directors and designated mentoring faculty have appropriate protected time, adequate resources, and sufficient administrative support.</li><li>Recruit and retain skilled educational leaders with clearly defined roles and responsibilities.</li></ul></div>
+<div class="pr-card"><h2>Data-driven continuous improvement</h2><p>There is no centralized repository that tracks recruitment quality, match outcomes, retention rates, and satisfaction trends, so local dashboards and processes should be developed.</p><ul><li>Track trainees’ outcomes after graduation: employment or fellowship location, practice at affiliated or community facilities, and community ties such as family, local roots or being born in the state.</li><li>Conduct regular stay and exit interviews to identify key retention drivers and barriers.</li><li>Perform annual pipeline reviews to evaluate program effectiveness and guide improvements.</li><li>Benchmark performance against peer institutions and analyze national employment trends to inform strategic decisions.</li></ul></div>
+    </div>
+    <h2 class="pr-h2" id="future-direction">Future direction</h2>
+    <div class="pr-two">
+<div class="pr-card"><h2>Academic–community integration</h2><p>Provide early, structured exposure through positions that split time between academic, community, and hybrid practice models, with electives and rotations that let trainees explore interests and system-wide opportunities aligned with departmental needs.</p><ul><li>Establish clear mechanisms for trainee participation in community clinics, including supervision, scope of practice, and site logistics.</li><li>Identify departmental liaisons with strong community connections, and collaborate with hospital leaders through career fairs, shared rotations, educational events, and grand rounds, preserving community partners’ unique identity.</li></ul></div>
+<div class="pr-card"><h2>Talent Identification Portal (TIP)</h2><p>Establish a centralized talent database to identify, track, and support top talent, so that resources, development opportunities, and support are allocated effectively.</p><ul><li>Update TIP when top talent is identified, documenting the individual’s name, role, strengths, and career pathway of interest.</li></ul></div>
+    </div>
+    <p class="pr-muted">Adapted from an internal working document, with names removed.</p>
+  </section>
+  <section class="pr-page pr-body" id="resources" hidden>
+  <p class="pr-beta">BETA VERSION FOR PROOF OF CONCEPT</p>
+    <header class="pr-head"><div>
+      <h1 class="pr-title" id="resources-title">Resources: the talent portal, mentorship and wellness</h1>
+      <p class="pr-lede">What could be used to put the best practices to work.</p>
+    </div></header>
+    <div class="pr-two">
+      <div class="pr-card" id="res-tip">
+        <h2>Talent Identification Portal (TIP)</h2>
+        <p>Residents and fellows who express interest in a long-term career with the health system may be entered here. The portal shares talent information with leaders across the health system to support workforce planning.</p>
+        <h3>What the form asks for</h3>
+        <table class="pr-table pr-src" id="tip-fields"><thead><tr><th>Field</th><th>Type</th></tr></thead><tbody>
+<tr><td>Department</td><td>Text</td></tr>
+<tr><td>Today’s date</td><td>Date</td></tr>
+<tr><td>Last name, first name</td><td>Text</td></tr>
+<tr><td>Specialty or subspecialty</td><td>Text</td></tr>
+<tr><td>Training program</td><td>Choice</td></tr>
+<tr><td>Training end date</td><td>Date</td></tr>
+<tr><td>Practice interest</td><td>Choice</td></tr>
+<tr><td>Candidate notables</td><td>Long text</td></tr>
+<tr><td>Ties to the community?</td><td>Choice</td></tr>
+<tr><td>Best person to contact about the candidate, if not the person submitting</td><td>Text</td></tr>
+<tr><td>Why the candidate is interested in the health system</td><td>Choice</td></tr>
+<tr><td>CV</td><td>File upload</td></tr>
+</tbody></table>
+        <p class="pr-muted">The form’s owner sees the submitter’s name and email address. Portal link: <span class="pr-tbc">to be added</span></p>
+      </div>
+      <div class="pr-card" id="res-mentoring">
+        <h2>Faculty Mentoring Program</h2>
+        <p>Every department is expected to have a structured mentoring program. It is written for faculty and can be adapted for trainees.</p>
+        <h3>Minimum expectation</h3>
+        <ul><li>Every assistant professor is mentored</li><li>The mentee takes an active role in choosing mentors and sets up meetings</li><li>Each meeting is documented</li><li>Mentee and mentors meet annually</li><li>Each department names a mentoring facilitator</li></ul>
+        <h3>Standard expectation</h3>
+        <ul><li>Use the program’s website resources</li><li>At least two mentors for each mentee: one inside the department or division, one outside</li></ul>
+        <h3>What the program provides</h3>
+        <p>Guidance on choosing a mentor and types of mentors, checklists for mentors and mentees, and forms: mentoring agreements, individual development plans, committee reports and evaluations.</p>
+      </div>
+    </div>
+    <div class="pr-card" id="res-wellness">
+      <h2>Wellness resources for residents, fellows and postdocs</h2>
+      <h3>Crisis help and phone numbers</h3>
+      <ul><li>In the US, call or text 988 for the Suicide &amp; Crisis Lifeline, or call 911 in an emergency</li><li>Psychiatry services: <span class="pr-tbc">number to be added</span></li><li>Employee sick-call line: <span class="pr-tbc">number to be added</span></li></ul>
+      <h3>Everything else on the list</h3>
+      <div class="pr-cols"><ul><li>Alcohol and cannabis self-assessments</li><li>Campus food pantry</li><li>Lactation support center</li><li>Financial assistance</li><li>Financial wellness programs</li><li>Eldercare program</li><li>Online mental health screenings</li><li>Schwartz Rounds</li><li>Stress management program</li><li>Student assistance and support</li><li>Distress referral</li><li>Wellness newsletter</li><li>Tele-mental health</li><li>Online therapy tools</li><li>Peer support community</li><li>Care team</li><li>Collegiate recovery community</li><li>Virtual and urgent care</li><li>Employee assistance and counseling</li><li>Employee health</li><li>Employee wellness</li><li>Graduate medical education office</li><li>Human resources</li><li>Office of wellness</li><li>Campus police</li><li>Sleep disorders center</li><li>Spiritual health</li><li>Walking trails</li><li>Weight loss medicine</li><li>Wellness app</li><li>Wellbeing resources from ACGME</li></ul></div>
+    </div>
+  </section>
+</div>
+<script>
+const GOAL_REACH = 0.95, GOAL_STAY = 0.85; // placeholder goals
+
+dash.calc('all', {inputs: ['residents', 'entries'], title: 'All residents counted', description: 'Sample residents plus those saved with the form, or the form entries alone',
+  fn: (residents, entries) => {
+    const yn = (b) => (b ? 'yes' : 'no');
+    const added = entries.map((e) => { const n = Number(e.step); return {id: e.code, class_year: String(e.class_year), specialty: e.specialty, interested: yn(n >= 1), tip_source: n >= 1 ? e.tip_source || 'Not recorded' : null, contacted: yn(n >= 2), days_to_contact: n >= 2 ? e.days : null, offer: yn(n >= 3), hired: yn(n >= 4), setting: e.setting || null, start_date: e.start || null, left_date: e.left || null, went_elsewhere_because: e.reason || null}; });
+    return dash.params().rows === 'entries' ? added : residents.concat(added);
+  }});
+
+dash.calc('people', {inputs: ['all'], title: 'Residents in view', description: 'Residents counted, limited to the chosen specialty',
+  fn: (all) => { const s = dash.params().specialty; return all.filter((r) => !s || r.specialty === s); }});
+
+dash.calc('hires', {inputs: ['people'], title: 'Hires and their status', description: 'Each hire and whether they were here at two years, as of December 31, 2031',
+  fn: (people) => people.filter((r) => r.hired === 'yes').map((r) => {
+    const mark = (Number(r.start_date.slice(0, 4)) + 2) + r.start_date.slice(4);
+    const due = mark <= '2031-12-31';
+    const left = Boolean(r.left_date) && r.left_date < mark;
+    return {id: r.id, class_year: r.class_year, specialty: r.specialty, setting: r.setting, start_date: r.start_date, due: due ? 1 : 0, left: left ? 1 : 0, status: left ? 'left' : due ? 'here' : 'waiting'};
+  })});
+
+dash.calc('summary', {inputs: ['people', 'hires'], title: 'Headline numbers', description: 'Counts and rates for the residents in view',
+  fn: (people, hires) => {
+    const yes = (rows, k) => rows.filter((r) => r[k] === 'yes').length;
+    const cls = (y) => people.filter((r) => r.class_year === y);
+    const rate = (a, b) => (b ? a / b : null);
+    const median = (rows) => { const v = rows.filter((r) => r.contacted === 'yes').map((r) => Number(r.days_to_contact)).sort((a, b) => a - b); const m = v.length / 2; return v.length ? (v.length % 2 ? v[Math.floor(m)] : (v[m - 1] + v[m]) / 2) : null; };
+    const due = hires.filter((h) => h.due);
+    const here = due.filter((h) => !h.left).length;
+    const community = hires.filter((h) => h.setting === 'Community sites').length;
+    return [{eligible: people.length, hired: hires.length, community, faculty: hires.length - community,
+      reach_rate: rate(yes(people, 'contacted'), yes(people, 'interested')), hire_rate: rate(hires.length, people.length),
+      hire_first: rate(yes(cls('2028'), 'hired'), cls('2028').length), hire_latest: rate(yes(cls('2031'), 'hired'), cls('2031').length),
+      days_first: median(cls('2028')), days_latest: median(cls('2031')), due2: due.length, here2: here, stay_rate: rate(here, due.length)}];
+  }});
+
+dash.calc('funnel', {inputs: ['people'], title: 'From graduate to hire', description: 'Residents reaching each step',
+  fn: (people) => [['Graduates', null], ['Identified in TIP', 'interested'], ['Contacted by a recruiter', 'contacted'], ['Received an offer', 'offer'], ['Hired', 'hired']].map(([step, k]) => {
+    const n = k ? people.filter((r) => r[k] === 'yes').length : people.length;
+    return {step, residents: n, share: people.length ? n / people.length : 0};
+  })});
+
+dash.calc('byclass', {inputs: ['hires'], title: 'Hires by class', description: 'Hires, setting and two-year status for each graduating class',
+  fn: (hires) => ['2028', '2029', '2030', '2031'].map((y) => {
+    const h = hires.filter((r) => r.class_year === y), due = h.filter((r) => r.due);
+    const community = h.filter((r) => r.setting === 'Community sites').length;
+    return {class_year: y, hired: h.length, faculty: h.length - community, community, due2: due.length, here2: due.filter((r) => !r.left).length, left: h.filter((r) => r.left).length};
+  })});
+
+dash.calc('reasons', {inputs: ['people'], title: 'Why residents went elsewhere', description: 'Main reason, for interested residents who were not hired',
+  fn: (people) => {
+    const n = {};
+    people.forEach((r) => { if (r.went_elsewhere_because) n[r.went_elsewhere_because] = (n[r.went_elsewhere_because] || 0) + 1; });
+    return Object.keys(n).map((reason) => ({reason, residents: n[reason]})).sort((a, b) => b.residents - a.residents || (a.reason < b.reason ? -1 : 1));
+  }});
+
+dash.calc('referrals', {inputs: ['people'], title: 'How residents reached the portal', description: 'Residents in TIP by route, with the share hired',
+  fn: (people) => ['Program director', 'Department visit', 'Signed up on their own', 'Not recorded'].map((route) => {
+    const g = people.filter((r) => r.interested === 'yes' && r.tip_source === route), h = g.filter((r) => r.hired === 'yes').length;
+    return {route, residents: g.length, hired: h, rate: g.length ? h / g.length : 0};
+  }).filter((r) => r.residents)});
+
+dash.calc('outreach_summary', {inputs: ['outreach'], title: 'Outreach to programs', description: 'Briefings and department visits for the chosen specialty; sample figures only',
+  fn: (outreach) => {
+    if (dash.params().rows === 'entries') return [];
+    const s = dash.params().specialty, g = outreach.filter((r) => !s || r.specialty === s);
+    return [{planned: g.length, briefed: g.filter((r) => r.briefed === 'yes').length, visits: g.reduce((a, r) => a + Number(r.visits), 0)}];
+  }});
+
+dash.calc('byspecialty', {inputs: ['all'], title: 'By specialty', description: 'Counts for each specialty, whatever the filter; two-year status as of December 31, 2031',
+  fn: (all) => ['Anesthesiology', 'OB/GYN', 'Pathology'].map((specialty) => {
+    const g = all.filter((r) => r.specialty === specialty), h = g.filter((r) => r.hired === 'yes');
+    const mark = (r) => (Number(r.start_date.slice(0, 4)) + 2) + r.start_date.slice(4);
+    const due = h.filter((r) => mark(r) <= '2031-12-31');
+    return {specialty, eligible: g.length, interested: g.filter((r) => r.interested === 'yes').length, hired: h.length, due2: due.length, here2: due.filter((r) => !r.left_date || r.left_date >= mark(r)).length};
+  })});
+
+const pct = d3.format('.0%'), num = d3.format(',');
+document.querySelectorAll('.pr').forEach((e) => { e.style.setProperty('--pr-c0', dash.colors[0]); e.style.setProperty('--pr-c1', dash.colors[1]); });
+document.querySelectorAll('#specialty-filter').forEach((s) => {
+  s.value = dash.params().specialty || '';
+  s.addEventListener('change', () => dash.setParams({specialty: s.value}));
+});
+
+function stat(name, field, fmt) {
+  dash.draw(name, (el) => {
+    const s = dash.data('summary');
+    const v = s.status === 'ok' && s.data[0] ? s.data[0][field] : null;
+    el.textContent = v == null ? '—' : fmt(v);
+  });
+}
+[['t-here', 'here2', num], ['t-due', 'due2', num], ['t-hired', 'hired', num], ['t-elig', 'eligible', num], ['k-reach', 'reach_rate', pct], ['k-days', 'days_latest', num], ['k-days0', 'days_first', num],
+ ['k-hire', 'hire_rate', pct], ['k-hl', 'hire_latest', pct], ['k-hf', 'hire_first', pct], ['k-com', 'community', num], ['k-fac', 'faculty', num], ['k-stay', 'stay_rate', pct]].forEach((a) => stat(...a));
+
+function goal(name, status, field, target) {
+  dash.draw(name, (el) => { el.textContent = pct(target); });
+  dash.draw(status, (el) => {
+    const s = dash.data('summary'), v = s.status === 'ok' && s.data[0] ? s.data[0][field] : null;
+    el.className = v == null ? '' : v >= target ? 'pr-ok' : 'pr-bad';
+    el.textContent = v == null ? '—' : v >= target ? 'Goal met.' : 'Below goal.';
+  });
+}
+goal('g-reach', 's-reach', 'reach_rate', GOAL_REACH);
+goal('g-stay', 's-stay', 'stay_rate', GOAL_STAY);
+
+// Clears a chart, handles its states, and returns its rows and a tooltip helper.
+function start(el, ids) {
+  const got = ids.map((id) => dash.data(id));
+  if (got.every((g) => g.status !== 'loading')) el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  if (got.some((g) => g.status === 'error')) { el.textContent = 'This chart could not load.'; return null; }
+  if (got.some((g) => g.status !== 'ok')) return null;
+  const tip = d3.select(el).append('div').attr('class', 'pr-tip').style('display', 'none');
+  const hover = (sel, text) => sel.on('pointerenter pointermove', (ev, d) => {
+    tip.style('display', null).text(text(d));
+    const b = el.getBoundingClientRect(), t = tip.node();
+    tip.style('left', Math.max(0, Math.min(ev.clientX - b.left + 12, el.clientWidth - t.offsetWidth)) + 'px')
+       .style('top', Math.max(0, ev.clientY - b.top - t.offsetHeight - 10) + 'px');
+  }).on('pointerleave', () => tip.style('display', 'none'));
+  return {rows: got.map((g) => g.data), hover};
+}
+function bars(name, id, o) {
+  dash.draw(name, (el) => {
+    const s = start(el, [id]); if (!s) return;
+    const rows = o.rows ? o.rows(s.rows[0]) : s.rows[0], max = d3.max(rows, o.value) || 1;
+    if (!rows.length) { d3.select(el).append('p').attr('class', 'pr-muted').text('No residents in this view.'); return; }
+    const r = d3.select(el).selectAll('.pr-row').data(rows).join('div').attr('class', 'pr-row');
+    r.append('span').text(o.label);
+    r.append('div').attr('class', 'pr-track').append('div').attr('class', 'pr-bar').style('width', (d) => 100 * o.value(d) / max + '%').style('background', dash.colors[0]);
+    r.append('span').text(o.text);
+    s.hover(r, o.tip);
+  });
+}
+bars('funnel', 'funnel', {label: (d) => d.step, value: (d) => d.residents, text: (d) => `${d.residents} (${pct(d.share)})`, tip: (d) => `${d.step}\n${d.residents} residents, ${pct(d.share)} of graduates`});
+bars('reasons', 'reasons', {label: (d) => d.reason, value: (d) => d.residents, text: (d) => d.residents, tip: (d) => `${d.reason}\n${d.residents} residents`});
+bars('referrals', 'referrals', {label: (d) => d.route, value: (d) => d.residents, text: (d) => `${d.residents} (${pct(d.rate)} hired)`, tip: (d) => `${d.route}\n${d.hired} of ${d.residents} hired`});
+[['o-briefed', 'briefed'], ['o-planned', 'planned'], ['o-visits', 'visits']].forEach(([n, f]) => dash.draw(n, (el) => {
+  const s = dash.data('outreach_summary'); el.textContent = s.status === 'ok' && s.data[0] ? num(s.data[0][f]) : '—';
+}));
+
+dash.draw('where', (el) => {
+  const s = start(el, ['byclass']); if (!s) return;
+  const rows = s.rows[0], max = d3.max(rows, (d) => d.hired) || 1;
+  const r = d3.select(el).selectAll('.pr-row').data(rows).join('div').attr('class', 'pr-row').style('grid-template-columns', '86px 1fr auto');
+  r.append('span').text((d) => `Class of ${d.class_year}`);
+  const t = r.append('div').attr('class', 'pr-track');
+  t.append('div').attr('class', 'pr-bar').style('width', (d) => 100 * d.faculty / max + '%').style('background', dash.colors[0]);
+  t.append('div').attr('class', 'pr-bar').style('width', (d) => 100 * d.community / max + '%').style('background', dash.colors[1]);
+  r.append('span').text((d) => `${d.faculty} + ${d.community}`);
+  s.hover(r, (d) => `Class of ${d.class_year}: ${d.hired} hired\nFaculty practice plan: ${d.faculty}\nCommunity sites: ${d.community}`);
+});
+
+dash.draw('units', (el) => {
+  const s = start(el, ['hires', 'byclass']); if (!s) return;
+  const [hires, classes] = s.rows, order = {here: 0, waiting: 1, left: 2};
+  const words = {here: 'Here at two years', waiting: 'Here, not yet two years', left: 'Left before two years'};
+  const r = d3.select(el).selectAll('.pr-crow').data(classes).join('div').attr('class', 'pr-crow');
+  r.append('span').text((d) => `Class of ${d.class_year}`);
+  const u = r.append('div').attr('class', 'pr-units').selectAll('span')
+    .data((d) => hires.filter((h) => h.class_year === d.class_year).sort((a, b) => order[a.status] - order[b.status]))
+    .join('span').attr('class', (h) => 'pr-u ' + ({here: 'pr-c0', waiting: 'pr-wait', left: 'pr-left'})[h.status]).text((h) => (h.status === 'left' ? '×' : ''));
+  s.hover(u, (h) => `${words[h.status]}\n${h.specialty}, ${h.setting.toLowerCase()}\nStarted ${d3.utcFormat('%B %Y')(new Date(h.start_date))}`);
+  r.append('span').attr('class', 'pr-muted pr-note').text((d) => !d.hired ? 'No hires in this view'
+    : d.due2 ? `${d.here2} of ${d.due2} here at two years`
+    : `${d.hired - d.left} of ${d.hired} here so far; two-year marks fall in summer ${Number(d.class_year) + 2}`);
+});
+
+document.querySelectorAll('#rows-filter').forEach((s) => {
+  s.value = dash.params().rows || 'both';
+  s.addEventListener('change', () => dash.setParams({rows: s.value}));
+});
+
+// Entry form
+const each = (q, fn) => document.querySelectorAll(q).forEach(fn);
+let editing = null;
+const say = (which) => ['saved', 'failed', 'taken', 'dates'].forEach((m) => each('#msg-' + m, (e) => { e.hidden = m !== which; }));
+const show = (q, on) => each(q, (e) => { e.hidden = !on; e.disabled = !on; });
+function steps(f) {
+  const n = Number(f.elements.step.value);
+  show('#fs-tip', n >= 1); show('#fs-contact', n >= 2); show('#fs-reason', n >= 1 && n < 4); show('#fs-hired', n === 4);
+}
+function clearForm(f) { f.reset(); editing = null; f.elements.code.disabled = false; steps(f); }
+each('#open-form', (b) => b.addEventListener('click', () => each('#resident-form', (s) => {
+  s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden));
+  if (!s.hidden) each('#entry-form', (f) => f.elements.code.focus());
+})));
+each('#clear-entry', (b) => b.addEventListener('click', () => { say(null); each('#entry-form', clearForm); }));
+async function write(code, row) {
+  try {
+    const db = await claude.use('db');
+    const doc = db.doc('data/team/residents/' + code);
+    if (row) await doc.set(row); else await doc.delete();
+    return true;
+  } catch { return false; }
+}
+each('#entry-form', (f) => {
+  const el = f.elements;
+  el.step.addEventListener('change', () => steps(f));
+  f.addEventListener('input', () => say(null));
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (!f.reportValidity()) return;
+    const code = editing || el.code.value.trim().toUpperCase(), n = Number(el.step.value);
+    const known = dash.data('entries');
+    if (!editing && known.status === 'ok' && known.data.some((e) => e.code === code)) { say('taken'); return; }
+    if (n === 4 && el.left.value && el.left.value <= el.start.value) { say('dates'); return; }
+    each('#save-entry', (b) => { b.disabled = true; });
+    const ok = await write(code, {code, class_year: el.class_year.value, specialty: el.specialty.value, tip_source: n >= 1 ? el.tip_source.value : null, step: n, step_name: ['Not interested', 'In TIP', 'Contacted', 'Received an offer', 'Hired'][n],
+      days: n >= 2 ? Number(el.days.value) : null, reason: n >= 1 && n < 4 ? el.reason.value || null : null,
+      setting: n === 4 ? el.setting.value : null, start: n === 4 ? el.start.value : null, left: n === 4 ? el.left.value || null : null});
+    each('#save-entry', (b) => { b.disabled = false; });
+    if (ok) clearForm(f);
+    say(ok ? 'saved' : 'failed');
+  });
+});
+dash.onData(() => {
+  const any = dash.data('entries').data.length > 0;
+  each('#no-entries', (e) => { e.hidden = any; });
+  each('#entries-wrap', (e) => { e.hidden = !any; });
+});
+dash.draw('entry-rows', (tb) => {
+  const g = dash.data('entries');
+  const tr = d3.select(tb).selectAll('tr').data(g.status === 'ok' ? g.data : [], (d) => d.code).join('tr').attr('data-key', (d) => d.code);
+  tr.selectAll('td').data((d) => [d.code, d.class_year, d.specialty, d.step_name, d]).join('td').each(function (v, i) {
+    if (i < 4) { this.textContent = v; return; }
+    const edit = document.createElement('button'), del = document.createElement('button');
+    edit.type = del.type = 'button'; edit.className = del.className = 'pr-btn pr-small';
+    edit.textContent = 'Edit'; del.textContent = 'Remove';
+    edit.setAttribute('aria-label', 'Edit ' + v.code); del.setAttribute('aria-label', 'Remove ' + v.code);
+    edit.onclick = () => each('#entry-form', (f) => {
+      clearForm(f); say(null); editing = v.code;
+      const el = f.elements, put = (k, x) => { el[k].value = x == null ? '' : x; };
+      put('code', v.code); el.code.disabled = true; put('class_year', v.class_year); put('specialty', v.specialty); put('step', v.step); put('tip_source', v.tip_source);
+      put('days', v.days); put('reason', v.reason); put('setting', v.setting); put('start', v.start); put('left', v.left);
+      steps(f); el.step.focus();
+    });
+    del.onclick = async () => {
+      if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = 'Confirm remove'; del.setAttribute('aria-label', 'Confirm removing ' + v.code); return; }
+      del.disabled = true;
+      const ok = await write(v.code, null);
+      if (!ok) { del.disabled = false; say('failed'); } else if (editing === v.code) each('#entry-form', clearForm);
+    };
+    this.replaceChildren(edit, del);
+  });
+});
+
+dash.draw('spec-rows', (el) => {
+  const g = dash.data('byspecialty');
+  d3.select(el).selectAll('tr').data(g.status === 'ok' ? g.data : []).join('tr').attr('data-key', (d) => d.specialty)
+    .selectAll('td').data((d) => [d.specialty, d.eligible, d.interested, d.hired, d.due2, d.here2]).join('td').text((v) => v);
+});
+
+// Pages: one section each, opened by the tabs or by the link's #name
+const PAGES = ['dashboard', 'pathways', 'pipeline', 'barriers', 'best-practices', 'resources'];
+function openPage(id, link) {
+  document.querySelectorAll('.pr-page').forEach((s) => { s.hidden = s.id !== id; });
+  document.querySelectorAll('.pr-tab').forEach((b) => { if (b.dataset.page === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (link) dash.setLink(id);
+}
+document.querySelectorAll('.pr-tab').forEach((b) => b.addEventListener('click', () => openPage(b.dataset.page, true)));
+const fromHash = () => { const h = location.hash.slice(1); if (PAGES.includes(h)) openPage(h, false); };
+fromHash();
+window.addEventListener('hashchange', fromHash);
+let printed = null;
+window.addEventListener('beforeprint', () => {
+  if (printed) return;
+  document.querySelectorAll('.pr-page:not([hidden])').forEach((s) => { printed = s.id; });
+  document.querySelectorAll('.pr-page').forEach((s) => { s.hidden = false; });
+});
+window.addEventListener('afterprint', () => { if (printed) openPage(printed, false); printed = null; });
+
+// Recruitment data
+dash.calc('pipe', {inputs: ['measures', 'states', 'counties'], title: 'Pipeline headline numbers', description: 'Totals and shares from the invented sample figures',
+  fn: (measures, states, counties) => {
+    const m = (k, f) => { const r = measures.find((x) => x.key === k); return r ? Number(r[f]) : null; };
+    const sum = (rows) => rows.reduce((a, r) => a + Number(r.students), 0);
+    const total = sum(states), al = sum(states.filter((r) => r.state === 'Home state')), county_total = sum(counties);
+    const local = sum(counties.filter((r) => r.county === 'County A' || r.county === 'County B'));
+    return [{total, al, al_share: total ? al / total : null, oos: total - al, county_total, n_counties: counties.length, outside: county_total ? 1 - local / county_total : null,
+      instate: m('instate', 'value'), faculty: m('faculty', 'value'), faculty_pct: m('faculty', 'percentile'), debt: m('debt', 'value')}];
+  }});
+const ord = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const pct1 = (v) => d3.format('.1f')(v * 100) + '%';
+[['al', 'al_share', pct], ['in', 'instate', pct1], ['out', 'outside', pct], ['nc', 'n_counties', num], ['ct', 'county_total', num], ['st', 'al', num], ['oos', 'oos', num], ['tot', 'total', num],
+ ['fac', 'faculty', pct1], ['facp', 'faculty_pct', ord], ['debt', 'debt', d3.format('$,.0f')]].forEach(([n, f, fmt]) => dash.draw('p-' + n, (el) => {
+  const s = dash.data('pipe'), v = s.status === 'ok' && s.data[0] ? s.data[0][f] : null;
+  el.textContent = v == null ? '—' : fmt(v);
+}));
+bars('measures', 'measures', {rows: (r) => r.filter((d) => d.key !== 'debt'), label: (d) => d.measure, value: (d) => Number(d.value), text: (d) => `${pct1(Number(d.value))} (${ord(Number(d.percentile))})`, tip: (d) => `${d.measure}\n${d.cohort}\n${pct1(Number(d.value))}, ${ord(Number(d.percentile))} percentile`});
+bars('counties', 'counties', {rows: (r) => [...r].sort((a, b) => b.students - a.students).slice(0, 12), label: (d) => d.county, value: (d) => Number(d.students), text: (d) => d.students, tip: (d) => `${d.county}\n${d.students} students`});
+bars('states', 'states', {rows: (r) => r.filter((d) => d.state !== 'Home state' && Number(d.students) > 1), label: (d) => d.state, value: (d) => Number(d.students), text: (d) => d.students, tip: (d) => `${d.state}\n${d.students} students`});
+</script>
+</body>
+</html>
