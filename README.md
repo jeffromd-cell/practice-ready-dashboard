@@ -2,7 +2,7 @@
 
 **BETA VERSION FOR PROOF OF CONCEPT**
 
-Six pages: an executive dashboard, career pathways, recruitment data, barriers, best practices and resources.
+Seven pages: an executive dashboard, process, career pathways, recruitment data, barriers, best practices and resources.
 
 **All residents, students, outreach counts, outcome figures and goals are invented, and site names are generic.** Do not commit real data or personal information.
 
@@ -20,7 +20,7 @@ The dashboard treats December 31, 2031 as today and covers the classes of 2028 t
 
 ## Files
 
-- `index.html`: all six pages, calculations, charts and form
+- `index.html`: all seven pages, calculations, charts and form
 - `runtime.js`: data loading, saving and redraws
 - `sample-data.js`: all the invented data the pages read
 - `sample-residents.csv`, `sample-outreach.csv`: the dashboard's rows as spreadsheets

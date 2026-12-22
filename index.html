@@ -92,12 +92,19 @@ body{margin:0;padding:24px 16px;background:var(--color-bg)}
 @media print{.pr-nav{display:none}.pr-page+.pr-page{break-before:page}}
 .pr-cols ul{display:block;columns:230px;column-gap:28px}.pr-cols li{break-inside:avoid;margin-bottom:5px}.pr-body a{color:inherit}
 #barriers-table{line-height:1.5}
+.pr-flow{width:100%;height:auto;display:block;font-family:var(--font-anthropic-sans)}
+.pr-flow rect{fill:var(--color-bg);stroke:var(--color-fg-muted);stroke-width:1.5}.pr-flow .goal{fill:var(--color-panel);stroke:var(--pr-c0);stroke-width:3}.pr-flow .base{fill:var(--color-panel)}
+.pr-flow text{fill:var(--color-fg-muted);font-size:15px;text-anchor:middle}.pr-flow .h{fill:var(--color-fg);font-size:17px;font-weight:600}.pr-flow .b{fill:var(--color-fg);font-size:16px}
+.pr-flow path{fill:none;stroke:var(--color-fg-muted);stroke-width:1.5}.pr-flow marker path{fill:var(--color-fg-muted);stroke:none}
+.pr-flowlist{display:none!important}
+@media(max-width:700px){.pr-flow{display:none}.pr-flowlist{display:grid!important}}
 .pr-beta{background:var(--color-warn);color:#1a1a18;font-weight:700;letter-spacing:.04em;text-align:center;padding:9px 14px;border-radius:var(--cds-radius);font-size:var(--cds-font-size-body)}
 </style>
 <div class="pr" id="practice-ready">
   <nav class="pr-nav" id="site-nav" aria-label="Practice Ready pages">
     <strong>Practice Ready</strong>
     <button type="button" class="pr-tab" data-page="dashboard" aria-current="page">Executive dashboard</button>
+    <button type="button" class="pr-tab" data-page="process">Process</button>
     <button type="button" class="pr-tab" data-page="pathways">Career pathways</button>
     <button type="button" class="pr-tab" data-page="pipeline">Recruitment data</button>
     <button type="button" class="pr-tab" data-page="barriers">Barriers</button>
@@ -283,6 +290,23 @@ body{margin:0;padding:24px 16px;background:var(--color-bg)}
       </tbody>
     </table></div>
   </details>
+  </section>
+
+  <section class="pr-page pr-body" id="process" hidden>
+  <p class="pr-beta">BETA VERSION FOR PROOF OF CONCEPT</p>
+    <header class="pr-head"><div>
+      <h1 class="pr-title" id="process-title">How a resident becomes a system hire</h1>
+      <p class="pr-lede">It starts with program directors. Workforce planning decides which specialties and sites to focus on.</p>
+    </div></header>
+    <div class="pr-card" id="process-flow" data-embeddable>
+      <svg class="pr-flow" viewBox="30 30 880 366" role="img" aria-label="Process: brief program directors, then flag residents in TIP, then recruitment follow-up, then department visits, then rotations and hires. Workforce planning strategy guides the briefings and the department visits.">
+        <defs><marker id="pr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>
+        <rect class="" x="40" y="40" width="260" height="96" rx="9"/><text class="h" x="170" y="70">Brief program directors</text><text x="170" y="97">Pay, benefits, liability coverage</text><text x="170" y="117">and how the system fits together</text><rect class="" x="340" y="40" width="260" height="96" rx="9"/><text class="h" x="470" y="70">Flag residents in TIP</text><text x="470" y="97">Directors identify early</text><text x="470" y="117">community interest</text><rect class="" x="640" y="40" width="260" height="96" rx="9"/><text class="h" x="770" y="70">Recruitment follow-up</text><text x="770" y="97">The recruiting team acts on</text><text x="770" y="117">each TIP referral</text><rect class="" x="640" y="190" width="260" height="96" rx="9"/><text class="h" x="770" y="220">Department visits</text><text x="770" y="247">Recruiter + crossover</text><text x="770" y="267">physician, protected time</text><rect class="goal" x="340" y="190" width="260" height="96" rx="9"/><text class="h" x="470" y="220">Rotations and hires</text><text x="470" y="247">Community rotations lead</text><text x="470" y="267">to system hires</text><path d="M300 88H338" marker-end="url(#pr-arrow)"/><path d="M600 88H638" marker-end="url(#pr-arrow)"/><path d="M770 136V188" marker-end="url(#pr-arrow)"/><path d="M640 238H602" marker-end="url(#pr-arrow)"/><path d="M170 336V138" marker-end="url(#pr-arrow)"/><path d="M770 336V288" marker-end="url(#pr-arrow)"/><rect class="base" x="40" y="336" width="860" height="50" rx="9"/><text class="b" x="470" y="366">Workforce planning strategy (in development) sets target specialties and sites</text>
+      </svg>
+      <ol class="pr-steps pr-flowlist"><li><b>Brief program directors</b>Pay, benefits, liability coverage and how the system fits together.</li><li><b>Flag residents in TIP</b>Directors identify early community interest.</li><li><b>Recruitment follow-up</b>The recruiting team acts on each TIP referral.</li><li><b>Department visits</b>Recruiter + crossover physician, protected time.</li><li><b>Rotations and hires</b>Community rotations lead to system hires.</li></ol>
+      <p class="pr-flowlist pr-muted">Workforce planning strategy (in development) sets target specialties and sites. It guides the briefings and the department visits.</p>
+      <p class="pr-muted">TIP is the Talent Identification Portal. A crossover physician has worked in both academic and community settings.</p>
+    </div>
   </section>
 
   <section class="pr-page pr-body" id="pathways" hidden>
@@ -762,7 +786,7 @@ dash.draw('spec-rows', (el) => {
 });
 
 // Pages: one section each, opened by the tabs or by the link's #name
-const PAGES = ['dashboard', 'pathways', 'pipeline', 'barriers', 'best-practices', 'resources'];
+const PAGES = ['dashboard', 'process', 'pathways', 'pipeline', 'barriers', 'best-practices', 'resources'];
 function openPage(id, link) {
   document.querySelectorAll('.pr-page').forEach((s) => { s.hidden = s.id !== id; });
   document.querySelectorAll('.pr-tab').forEach((b) => { if (b.dataset.page === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
